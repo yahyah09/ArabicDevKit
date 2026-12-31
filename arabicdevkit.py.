@@ -1,0 +1,41 @@
+"""ArabicDevKit: Arabic text processing utilities."""
+
+import re
+import unicodedata
+
+
+def remove_diacritics(text):
+    """Remove Arabic vowel marks."""
+    return re.sub(
+        r"[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]",
+        "",
+        text
+    )
+
+
+def normalize_arabic(text):
+    """Normalize common Arabic letter variants."""
+    text = unicodedata.normalize("NFC", text)
+    text = remove_diacritics(text)
+    text = re.sub("[أإآٱ]", "ا", text)
+    return text.replace("ى", "ي").replace("ـ", "")
+
+
+def to_english_numbers(text):
+    """Convert Arabic digits to Western digits."""
+    return text.translate(str.maketrans(
+        "٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹",
+        "01234567890123456789"
+    ))
+
+
+def to_arabic_numbers(text):
+    """Convert Western digits to Arabic digits."""
+    return text.translate(str.maketrans(
+        "0123456789", "٠١٢٣٤٥٦٧٨٩"
+    ))
+
+
+def clean_text(text):
+    """Normalize text and remove excess whitespace."""
+    return " ".join(normalize_arabic(text).split())
